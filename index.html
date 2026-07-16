@@ -349,6 +349,41 @@
   footer .copyright{font-size:.8rem;opacity:.6;letter-spacing:.03em;}
   footer .heart{color:var(--rose);margin:0 4px;}
 
+  /* ---------- IMPACT ---------- */
+  .impact{
+    background:linear-gradient(120deg, var(--blush) 0%, var(--ivory) 100%);
+    padding:56px clamp(24px,6vw,90px);
+    position:relative;
+  }
+  .impact::before,.impact::after{
+    content:'';position:absolute;left:0;right:0;height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold-light) 50%, transparent);
+    opacity:.8;
+  }
+  .impact::before{top:0;}
+  .impact::after{bottom:0;}
+  .impact-inner{
+    max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
+    text-align:center;
+  }
+  .impact-item{
+    position:relative;padding:0 20px;
+    border-left:1px solid rgba(182,144,95,.35);
+  }
+  .impact-item:first-child{border-left:none;}
+  .impact-flourish{color:var(--gold);font-size:.9rem;display:block;margin-bottom:6px;opacity:.8;}
+  .impact-num{
+    font-family:'Playfair Display',serif;font-weight:600;color:var(--plum);
+    font-size:clamp(1.8rem,3.6vw,2.5rem);
+  }
+  .impact-label{
+    font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.65;margin-top:6px;
+  }
+  @media (max-width:760px){
+    .impact-inner{grid-template-columns:repeat(2,1fr);row-gap:34px;}
+    .impact-item:nth-child(3){border-left:none;}
+  }
+
   /* ---------- PHILOSOPHY ---------- */
   .philosophy{
     background:var(--ivory);padding:100px clamp(24px,6vw,90px);text-align:center;
@@ -432,6 +467,32 @@
       <h1>Your Story Deserves to Be Seen</h1>
       <p>I help independent authors turn quiet launches into celebrated releases, with book marketing that feels as thoughtful as the stories you write.</p>
       <a href="#contact" class="btn-pill">Let's Get Your Book Noticed</a>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact" id="impact">
+  <div class="impact-inner">
+    <div class="impact-item reveal">
+      <span class="impact-flourish">&#10022;</span>
+      <div class="impact-num" data-count="150" data-suffix="+">0</div>
+      <div class="impact-label">Authors Served</div>
+    </div>
+    <div class="impact-item reveal">
+      <span class="impact-flourish">&#10022;</span>
+      <div class="impact-num" data-count="98" data-suffix="%">0</div>
+      <div class="impact-label">Client Satisfaction</div>
+    </div>
+    <div class="impact-item reveal">
+      <span class="impact-flourish">&#10022;</span>
+      <div class="impact-num" data-count="5" data-suffix="M+">0</div>
+      <div class="impact-label">Readers Reached</div>
+    </div>
+    <div class="impact-item reveal">
+      <span class="impact-flourish">&#10022;</span>
+      <div class="impact-num" data-count="3" data-suffix="x">0</div>
+      <div class="impact-label">Average Sales Growth</div>
     </div>
   </div>
 </section>
@@ -618,6 +679,29 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold: 0.15 });
   reveals.forEach(el => io.observe(el));
+
+  // impact number count-up
+  const impactNums = document.querySelectorAll('.impact-num');
+  const countIo = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1400;
+      const start = performance.now();
+      const step = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      countIo.unobserve(el);
+    });
+  }, { threshold: 0.4 });
+  impactNums.forEach(el => countIo.observe(el));
 
   // floating petals
   const petalField = document.getElementById('petalField');
